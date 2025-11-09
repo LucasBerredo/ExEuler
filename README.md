@@ -6,23 +6,32 @@ El programa y los documentos asociados han sido escritos para la asignatura de R
 
 ## Ejecutar el código
 
-El archivo ```ode12.m``` está escrito como sustituto _drop-in_ para el programa ```ode23``` de MATLAB. Más información sobre su uso está disponible en la página principal
+El archivo ```ode12.m``` está escrito como sustituto _drop-in_ para el programa ```ode23``` de MATLAB. Más información sobre su uso está disponible en la página principal.
 
 El archivo Live Script ```pruebas.mlx``` (también convertido a texto simple como ```pruebas.m``` para MATLAB >= 2025a u otros editores de texto) contiene una serie de funciones para demostrar la utilidad del método.
 
 ## Comentarios generales (disponibles también en la propia función)
 
 **Argumentos de entrada:**
+
 ```odefun:```    Función source (f) del PC. Puede ser implementada como función anónima, m-archivo ó función simbólica (en el último caso se convertirá en una función MATLAB para poder tratarla). Se supone de clase 2, sin verificación.
+
 ```tspan:```     Vector dim 2, intervalo de integración.
+
 ```Y0:```        Vector, condiciones iniciales. Si no se proporciona como vector fila, se convierte.
+
 ```Tol:```       Escalar, cota para el error del estimador del error local.
+
 ```NMax:```      Escalar, número máximo de iteraciones. Si no converge, se devuelve la última evaluación con un warning.
+
 ```NFrac:```     Escalar, número máximo de intentos de encontrar paso. Si se pasa, se devuelve la última evaluación con un error.
 
 **Argumentos de salida:**
+
 ```T:```         Vector (columna), partición utilizada.
+
 ```Y:```         Matriz, solución aproximada. Cada fila es la solución del tiempo del índice de T.
+
 ```NEval:```     Escalar, número de evaluaciones llevadas a cabo.
 
 **Consideraciones:**
