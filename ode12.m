@@ -23,7 +23,7 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
 
     %% Variable initialization
     % Since we know a priori the maximum sizes for these arrays, we overallocate memory and trim it later
-    T = zeros([1 NMax]);
+    T = zeros([NMax 1]);
     Y = zeros([NMax length(Y0)]);
     NEval = 1;
 
@@ -78,10 +78,9 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
     T(1) = t0;
 
     y = Y0;
-    Y(1,:) = Y0;
+    Y(1,:) = Y0.';
 
     f0 = odefun(t0, y);
-    f = f0;
     f_prev = f0;
     fnorm = norm(f0, 2);
 
@@ -97,15 +96,13 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
     end
 
     % Loop
-    for i = 1:NMax
+    for i = 1:NMax-1
 
 
         if t_prev >= tf
             break
         end
         z = y + h * f_prev;
-
-        f_prev = f;
         f = odefun(t + h, z);
         NEval = NEval + 1;
         r = h/2 * norm(f - f_prev, 2);
@@ -115,10 +112,10 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
         while r >= Tol && m < NFrac
 
             h = c * h * sqrt(Tol/r);
-            z = y + h * f_prev.';
+            z = y + h * f_prev;
             f = odefun(t+h, z);
             NEval = NEval + 1;
-            r = h/2 * norm(f - f_prev, 2)
+            r = h/2 * norm(f - f_prev, 2);
 
             m = m + 1;
 
@@ -135,13 +132,13 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
 
         % Storage
         T(i+1) = t;
-        Y(i+1,:) = z;
+        Y(i+1,:) = z.';
 
         y = z; % This update has to go after the storage to avoid creating another variable
 
         h = min([c*h*sqrt(Tol/r), 2*h, tf-t]);
         
-    end % Fin bucle principal
+    end % Main loop
 
     % Memory trimming
     rows = any(Y, 2);
@@ -149,6 +146,9 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
     Y = Y(rows, cols);
 
     T = T(T ~= 0);
+    if t0 == 0
+        T = [t0; T]; % In case we accidentally overtrimmed t0
+    end
 
     % Warning if NMax reached
     if NEval == NMax
