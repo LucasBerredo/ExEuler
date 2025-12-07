@@ -3,3 +3,4 @@ Este archivo no es para uso formal - ¡Compruebe las citas en el PDF!
 
 Problema 1. PDEs UGA - StabilityNonlinearPDE.ipynb
 Problema 2. Lotka-Volterra - Problema clásico de dinámica de poblaciones
+Problema 3. Numerical Mathematics, P.521, Alfio Quarteroni. Hace referencia a su vez a Lam91.

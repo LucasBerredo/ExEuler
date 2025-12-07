@@ -98,10 +98,10 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
     % Loop
     for i = 1:NMax-1
 
-
         if t_prev >= tf
             break
         end
+
         z = y + h * f_prev;
         f = odefun(t + h, z);
         NEval = NEval + 1;
@@ -119,7 +119,7 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
 
             m = m + 1;
 
-            if m > NFrac
+            if m >= NFrac
                 error("NFrac alcanzado")
             end
         end
