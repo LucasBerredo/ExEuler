@@ -1,4 +1,4 @@
-# ExpEuler
+# ExEuler
 
 Implementación versátil del método de Euler explícito usando MATLAB. 
 
@@ -6,9 +6,9 @@ El programa y los documentos asociados han sido escritos para la asignatura de R
 
 ## Ejecutar el código
 
-El archivo ```ode12.m``` está escrito como sustituto _drop-in_ para el programa ```ode23``` de MATLAB. Más información sobre su uso está disponible en la página principal.
+El archivo ```ode12.m``` está escrito como sustituto _drop-in_ para el programa ```ode23``` de MATLAB. Más información sobre su uso está disponible más abajo y en el propio programa.
 
-El archivo Live Script ```pruebas.mlx``` (también convertido a texto simple como ```pruebas.m``` para MATLAB >= 2025a u otros editores de texto) contiene una serie de funciones para demostrar la utilidad del método.
+El archivo Live Script ```pruebas.mlx``` (también convertido a texto simple como ```pruebas_run.m``` para MATLAB >= 2025a u otros editores de texto) contiene una serie de funciones para demostrar la utilidad del método.
 
 ## Comentarios generales (disponibles también en la propia función)
 
