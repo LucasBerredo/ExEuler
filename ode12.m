@@ -86,13 +86,13 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
 
     % Control parameters
     c = 0.85;
-    somenumber = 100;
+    smallstep_constant = 100;
     
     % Finding an initial h
     if fnorm <= eps()
-        h = diff(tspan) / somenumber;
+        h = diff(tspan) / smallstep_constant;
     else
-        h = min(sqrt(Tol)/fnorm, diff(tspan)/somenumber);
+        h = min(sqrt(Tol/fnorm), diff(tspan)/smallstep_constant);
     end
 
     % Loop
@@ -156,12 +156,11 @@ function [T, Y, NEval] = ode12(odefun, tspan, Y0, Tol, NMax, NFrac)
     end
     
     %% Comentarios finales
-    ["Se ha considerado el uso de t_prev, f_prev, etc. a favor de una lectura de array. Corresponde un coste de memoria menor (unos bytes), y a cambio se ahorran muchas lecturas. Esto funciona mejor asintóticamente con NMax"
-    "En general, se ha preferido usar el mínimo número de veces posible la lectura de arrays"
+    ["Se ha considerado el uso de t_prev, f_prev, etc. a favor de una lectura de array. Corresponde un coste de memoria menor (unos bytes), y a cambio se ahorran muchas lecturas. Esto funciona mejor asintóticamente con el número de evaluaciones."
+    "En general, se ha preferido usar el mínimo número de veces posible la lectura de arrays."
+    "Esta implementación es single-threaded. La paralelización es un concepto relativamente nuevo a MATLAB."
     "En el bucle for principal, se reconoce la posibilidad de intercambiar el for+if por un while equivalente. La estructura fue elegida con vistas a una posible compilación o traducción a un lenguaje como FORTRAN. En el caso de un lenguaje C-like, un while sería preferible. En el caso de MATLAB, como no se ha paralelizado el código, son equivalentes."
-    "De cara a una implementación en una base de código más amplia, el algoritmo para hallar h podría ser implementado por separado"
-    "Se han tomado precauciones especiales a la hora de reutilizar variables para evitar conversiones implícitas"
-    "Esta implementación es single-threaded. La paralelización es un concepto relativamente nuevo a MATLAB. Se puede ver una implementación de un método análogo en mi GitHub. sheet3.py/mixedOrder4 construye una matriz, que sería más apropiada para cálculo con GPU."
-    "Cómo evolución de este método, se recomienda consultar el archivo TimeStepperRK1.hpp, un archivo header C++ que hace los mismos cálculos más rápidamente."
+    "De cara a una implementación en una base de código más amplia, el algoritmo para hallar h podría ser implementado por separado."
+    "Se han tomado precauciones especiales a la hora de reutilizar variables para evitar conversiones implícitas."
     "Input Sanitizing sólo devuelve el último error encontrado."];
 end % Fin de función
