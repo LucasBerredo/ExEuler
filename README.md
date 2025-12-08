@@ -36,7 +36,6 @@ El archivo Live Script ```pruebas.mlx``` (también convertido a texto simple com
 
 **Consideraciones:**
 - El programa puede devolver warnings (ver argumento de entrada NMax) ó errors (ver argumento de entrada NFrac, ó argumentos de entrada inválidos), que deben de ser manejados adecuadamente.
-- El programa comprueba los argumentos de entrada, salvo si odefun es de clase C^2.
 - El código está escrito en inglés por preferencia personal.
 - El parámetro de control c=0.85. No se puede modificar.
 - Puede ser de interés leer los comentarios finales sobre la implementación particular del programa.
@@ -48,6 +47,4 @@ El archivo Live Script ```pruebas.mlx``` (también convertido a texto simple com
 - En el bucle for principal, se reconoce la posibilidad de intercambiar el for+if por un while equivalente. La estructura fue elegida con vistas a una posible compilación o traducción a un lenguaje como FORTRAN. En el caso de un lenguaje C-like, un while sería preferible. En el caso de MATLAB, como no se ha paralelizado el código, son equivalentes.
 - De cara a una implementación en una base de código más amplia, el algoritmo para hallar h podría ser implementado por separado.
 - Se han tomado precauciones especiales a la hora de reutilizar variables para evitar conversiones implícitas.
-- Esta implementación es single-threaded. La paralelización es un concepto relativamente nuevo a MATLAB. Se puede ver una implementación de un método análogo en mi GitHub. sheet3.py/mixedOrder4 construye una matriz, que sería más apropiada para cálculo con GPU.
-- Cómo evolución de este método, se recomienda consultar el archivo ```TimeStepperRK1.hpp```, un archivo header C++ que hace los mismos cálculos más rápidamente.
 - Input Sanitizing sólo devuelve el último error encontrado.
