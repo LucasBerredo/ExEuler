@@ -1,0 +1,20 @@
+% Tabla generada automáticamente por generar_graficas_tablas.m
+\begin{table}[h]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|ccccccc|}
+    \hline
+    \textbf{Problema} & $\mathbf{[t_0, t_f]}$ & \textbf{Aceptados} & \textbf{Rechazados} & \textbf{Evaluaciones} & $\mathbf{h_{\min}}$ & $\mathbf{h_{\max}} $ & $\mathbf{h_{\max}/h_{\min}}$\\
+    \hline\hline
+    Lotka-Volterra & $[0,25]$ & $565$ & $0$ & $566$ & $1.5739\times 10^{-2}$ & $7.2778\times 10^{-2}$ & $4.6$\\
+    Van der Pol & $[0,20]$ & $722$ & $17$ & $740$ & $5.6044\times 10^{-3}$ & $2.5549\times 10^{-1}$ & $45.6$\\
+    Atractor Lorenz & $[0,25]$ & $3582$ & $2$ & $3585$ & $2.3587\times 10^{-3}$ & $5.2031\times 10^{-2}$ & $22.1$\\
+    Prothero-Robinson & $[0, 5]$ & $139$ & $20$ & $160$ & $1.0364\times 10^{-2}$ & $4.6289\times 10^{-2}$ & $4.5$\\
+    Órbita de Kepler & $[0, 2\pi]$ & $119$ & $1$ & $121$ & $9.6360\times 10^{-3}$ & $1.2810\times 10^{-1}$ & $13.3$\\
+    \hline\hline 
+    Combustión & $[0, 2000]$ & $728$ & $5$ & $734$ & $1.3462\times 10^{-2}$ & $3.6907\times 10^{1}$ & $2741.6$\\
+    Curtiss-Hirschfelder & $[0,4]$ & $152$ & $13$ & $166$ & $1.0754\times 10^{-3}$ & $4.7159\times 10^{-2}$ & $43.9$\\
+    \hline
+    \end{tabular}}
+    \caption{Resumen de resultados ($\mathrm{TolRel}=10^{-3}$, $\mathrm{TolAbs}=10^{-6}$, $\mathrm{NFrac}=5$, $\mathrm{NMax}=1000$ salvo Lorenz y Combustión con $\mathrm{NMax}=50000$)}
+\end{table}

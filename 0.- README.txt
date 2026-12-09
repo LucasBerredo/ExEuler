@@ -1,0 +1,28 @@
+1. Ficheros de LaTeX
+
+Se propone un PDF ya compilado.
+
+Si se desea generar el PDF, se recomienda hacer el Typeset del archivo .tex mediante latexmk. Se propone el siguiente comando:
+
+cd "1.- Trabajo" && latexmk -pdf main.tex
+
+Para que funcione sin errores, debe tener el fichero main.tex, así como el directorio Figs, con las figuras 1-9  y el Emblema de la Universidad de Oviedo.
+
+
+2. Programas ode12
+
+Se proporcionan los siguientes ficheros de código:
+Python/graficador_cairo.py
+Python/generar_graficas_tablas.py
+MATLAB/ode12.m
+MATlAB/generar_graficas_tablas.m
+
+Se da prioridad a los archivos de Python por encima de los de MATLAB. Son los utilizados para generar el archivo TeX.
+
+El archivo generar_graficas_tablas.m es un Live Script, por lo que debe abrirse con MATLAB 2025a o superior. 
+Versiones anteriores pueden abrir el archivo sin su funcionalidad interactiva.
+
+
+3. Programas C++
+
+Como curiosidad, se propone un programa .cpp, así como una función asistente .hpp. El objetivo es ejecutar el método de Euler con paso variable a la máxima velocidad posible, con requisitos menos estrictos y menores capacidades de debugging.

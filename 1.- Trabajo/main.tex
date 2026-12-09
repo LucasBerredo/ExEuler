@@ -1,0 +1,511 @@
+\documentclass{article}
+
+\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{ninecolors}
+\usepackage[spanish]{babel}
+\decimalcomma
+\usepackage[safe]{tipa}
+\usepackage{float}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=black}
+
+\title{Método de Euler explícito con paso variable}
+\author{Berredo de la Colina, Lucas}
+\date{\today}
+
+\begin{document}
+
+%%%% PORTADA %%%%
+\thispagestyle{empty}
+\begin{center}
+    \Huge El método de Euler explícito
+
+    con paso variable
+\end{center}
+
+\vfill 
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figs/Emblema Universidad de Oviedo.jpg}
+\end{figure}
+
+\vspace{-1em}
+
+\begin{center}
+    {\Huge \color{gray7} Facultad de Ciencias}
+\end{center}
+
+\vfill 
+
+\begin{center}
+    Lucas Berredo de la Colina
+
+    \url{uo293733@uniovi.es}
+\end{center}
+
+\newpage
+
+%%%% ÍNDICE %%%%
+\tableofcontents
+
+\newpage
+
+% ~0.5 pag
+\section{Introducción}
+
+\noindent Se plantea el Problema de Valor Inicial (PVI) siguiente:
+
+\begin{equation}
+    \begin{cases}
+        y'(t)=f(t,y)\\
+        y(t_0)=\eta_0
+    \end{cases}
+\end{equation}
+
+\noindent Con $f:D\to\mathbb{R}^m$ una función continua definida sobre $D=I\times\mathbb{R}^m$, donde $I=[t_0,t_f]\subseteq\mathbb{R}$ es un intervalo y $\eta_0\in\mathbb{R}^m$. Los extremos $t_0$ y $t_f$ se denominarán instante inicial y final, respectivamente. 
+
+El método de Euler con paso variable se define mediante la ley de recurrencia
+
+\begin{equation}
+    \begin{cases}
+        y_0=\eta_0\\ 
+        y_{n+1}=y_n+h_n f(t_n, y_n),\quad n\in\{0, 1,\dots, N-1\}
+    \end{cases}
+\end{equation}
+
+\noindent $N\in\mathbb{N}$ se denomina el número de pasos del programa. $\{t_n\}_{n=0}^N$ representa los instantes en los que se evalúa la función (con $t_{n+1}=t_n+h_n$ y $\{h_n\}_{n=0}^{N-1}$ los tamaños de paso). Estos instantes serán elegidos de forma variable, siguiendo el criterio de Estimación Por Paso (EPP). Usando el estimador
+
+\begin{equation}
+    \tilde{\varepsilon}(t_n,h_n,y_n)=\tfrac{h_n}{2}\left(f(t_n+h_n, y_n+h_n f(t_n, y_n))-f(t_n,y_n)\right)
+\end{equation}
+
+\noindent se escogerá el paso de forma que 
+
+\begin{equation}
+    \|\tilde{\varepsilon}(t_n,h_n,y_n)\|_{\infty}< \mbox{TolRel}\|y_n\|_{\infty}+\mbox{TolAbs}.
+\end{equation}
+
+Para la elección del paso inicial $h_0$, se comienza con la cota del error local $\frac{h^2}{2}\|y''(t_0)\|_{\infty}\leq \mathrm{tol}_0 = \mathrm{TolRel}\|y_0\|_{\infty} + \mathrm{TolAbs}$. Se aproxima la curvatura mediante $\max(\|f(t_0, y_0)\|_{\infty}, 1)$ (evitando problemas con la división entre 0), y multiplicando por un factor de seguridad $0.85$:
+
+\begin{equation}
+    h_{\mathrm{prop}} = 0.85\sqrt{\frac{2\mathrm{tol}_0}{\max(\|f(t_0, y_0)\|_{\infty},1)}}, \hspace{1em} h_0=\min\left(t_f-t_0, \max\left(10^{-5}(t_f-t_0), h_{\mathrm{prop}}\right)\right)
+\end{equation}
+
+% ~0.5 pag
+\section{Uso de los programas}
+
+\noindent Se puede hallar una copia de todo el código, en varios lenguajes de programación, así como la documentación, ejemplos y el propio trabajo en \url{https://github.com/LucasBerredo/ExEuler}.
+
+\vspace{1em}
+
+\noindent En el caso del código \texttt{MATLAB}, la función admite varias sintaxis de entrada y de salida. En su forma más genérica, se llama mediante
+
+\begin{center}
+    \texttt{[t, y, stats] = ode12(odefun, tspan, y0, 'Name', Value)}
+\end{center}
+
+\noindent Donde los argumentos de entrada son:
+\begin{itemize}
+    \item \texttt{odefun}: Identificador de la función, mediante función anónima o \texttt{.m}.
+    \item \texttt{tspan}: Vector de dos elementos, correspondientes a $t_0$ y $t_f$ de la sección anterior.
+    \item \texttt{y0}: Escalar o vector de longitud $m$, correspondiente a $\eta_0$ en la sección anterior.
+    \item \texttt{'Name'}: Valor opcional y múltiple. Puede tomar \texttt{"TolAbs", "TolRel", "NMax", "NFrac"}.
+    \item \texttt{Value}: Valor opcional y múltiple. El valor asignado a cada uno de los elementos anteriores.
+\end{itemize}
+
+\noindent Y los argumentos de salida:
+\begin{itemize}
+    \item \texttt{t}: Vector columna de longitud $N+1$ con los tiempos de las evaluaciones.
+    \item \texttt{y}: Matriz de dimensión $(N+1)\cdot m$, con la solución aproximada. La fila $k$-ésima se corresponde al instante $t_k$ del vector \texttt{t}.
+    \item \texttt{stats}: Salida opcional tipo \texttt{struct} con pasos aceptados (\texttt{accepted}), rechazados (\texttt{rejected}), tamaños de paso aceptados (\texttt{h\_steps}), instantes de rechazo (\texttt{rejection\_instants}) y las evaluaciones de \texttt{odefun} (\texttt{odefun\_evals}).
+\end{itemize}
+
+\noindent El código realiza algunas verificaciones elementales para la validez de los datos proporcionados, pero puede devolver error si encuentra problemas más adelante. Si se supera \texttt{NMax} o \texttt{NFrac}, el programa produce un aviso explícito (warning) e interrumpe la integración.
+
+
+Para la documentación del código en \texttt{Python}, se dirige de nuevo al lector al repositorio de código. Como curiosidad, también se incluye un código de alto rendimiento, con controles menos estrictos, en \texttt{C++}, listo para su compilación.
+
+
+\newpage
+
+\section{Resultados}
+% Resultados numéricos adecuados (obtenidos con ode12)
+% Analizar convergencia
+% Deducir el orden de de convergencia en cada caso
+% Ilustrar fenómenos relevantes
+% Justificar la elección del paso lugar
+% Comparar paso constante y paso variable
+
+\noindent Mediante los próximos ejemplos, se van a introducir distintos aspectos de interés: análisis del orden de convergencia, estudio del comportamiento de sistemas mal condicionados, y una justificación de paso constante. Se propone una pequeña tabla de resumen.
+
+En todas las ejecuciones para el Cuadro 1 se fijaron $\mathrm{TolRel}=10^{-3}$, $\mathrm{TolAbs}=10^{-6}$, $\mathrm{NFrac}=5$ y $\mathrm{NMax}=1000$ (salvo Lorenz y Combustión, que tuvieron 50000 evaluaciones cada una).
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|c|ccccccc|}
+    \hline
+    \textbf{Problema} & $\mathbf{[t_0, t_f]}$ & \textbf{Aceptados} & \textbf{Rechazados} & \textbf{Evaluaciones} & $\mathbf{h_{\min}}$ & $\mathbf{h_{\max}}$ & $\mathbf{h_{\max}/h_{\min}}$\\ \hline\hline
+    Lotka-Volterra & $[0, 25]$ & $565$ & $0$ & $566$ & $1.5739\times 10^{-2}$ & $7.2778\times 10^{-2}$ & $4.6$\\
+    Van der Pol & $[0, 20]$ & $722$ & $17$ & $740$ & $5.6044\times 10^{-3}$ & $2.5549\times 10^{-1}$ & $45.6$\\
+    Atractor de Lorenz & $[0, 25]$ & $3582$ & $2$ & $3585$ & $2.3587\times 10^{-3}$ & $5.2031\times 10^{-2}$ & $22.1$\\ Prothero-Robinson & $[0, 5]$ & $139$ & $20$ & $160$ & $1.0364\times 10^{-2}$ & $4.6289\times 10^{-2}$ & $4.5$\\
+    Órbita de Kepler & $[0, 2\pi]$ & $119$ & $1$ & $121$ & $9.6360\times 10^{-3}$ & $1.2810\times 10^{-1}$ & $13.3$\\
+    \hline\hline
+    Combustión & $[0, 2000]$ & $728$ & $5$ & $734$ & $1.3462\times 10^{-2}$ & $3.6907\times 10^{1}$ & $2741.6$\\
+    Curtiss-Hirschfelder & $[0, 4]$ & $152$ & $13$ & $166$ & $1.0754\times 10^{-3}$ & $4.7159\times 10^{-2}$ & $43.9$\\
+\hline
+\end{tabular}}
+\caption{Resumen de resultados con $\mathrm{TolRel}=10^{-3}$, $\mathrm{TolAbs}=10^{-6}$, $\mathrm{NFrac}=5$ y $\mathrm{NMax}=1000$
+($50000$ en Lorenz y Combustión). En Lotka-Volterra y Combustión, $h_{\min}$ corresponde a \texttt{min(st.h\_steps)} incluyendo el paso final recortado a $t_f-t_n$ (sin ese último paso: $2.2048\times 10^{-2}$ y $2.0000\times 10^{-2}$, con cocientes $3.3$ y $1845.4$).}
+\end{table}
+
+\paragraph{Modelo Lotka-Volterra.}
+
+Originalmente formulado por Alfred J. Lotka en el contexto de cinemática química en 1925, y aplicado a poblaciones ecológicas en 1926 por Vito Volterra, describe la interacción entre dos especies $x$ e $y$ a lo largo del tiempo. En una forma particular,
+
+\begin{equation}
+    \begin{cases}
+        x'(t)=\alpha x-\beta xy\\
+        y'(t)=\delta xy-\gamma y\\
+        x(0)=x_0, y(0)=y_0
+    \end{cases}
+\end{equation}
+
+\noindent Donde $\alpha, \beta, \gamma$ y $\delta$ son parámetros dependientes de la interacción entre especies, y $x_0, y_0$ son la población de las respectivas especies en un instante inicial. Se tomarán $(\alpha,\, \beta,\, \gamma,\, \delta)=(1;\, 0.5;\, 1;\, 0.5)$ y $x_0=y_0=1$ en el intervalo $[t_0, t_f]=[0, 25]$, con $\mathrm{TolRel}=10^{-3}$ y $\mathrm{TolAbs}=10^{-6}$.
+
+De esta manera, el equilibrio no trivial se encuentra en $(2, 2)$. Analizando la función potencial del sistema 
+
+\begin{equation}
+    V(x,y)=\delta x-\gamma\ln x+\beta y-\alpha\ln y,
+\end{equation}
+
+\noindent se ve que las trayectorias exactas son órbitas cerradas, contenidas en las curvas de nivel de $V$. Como $f$ es polinómica, es a su vez localmente lipschiztiana, y el método de Euler explícito converge en el intervalo $[0, 25]$ cuando el paso tiende a 0. Sin embargo, para tolerancias finitas $V(x,y)$ no se conserva, y derivan hacia el exterior en vez de cerrarse.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Figs/fig1_lotka_volterra.png}
+    \caption{Izquierda: Retrato de fases. Derecha: Comparación de la divergencia entre paso constante y variable.}   
+\end{figure}
+
+\noindent Al no disponer de solución exacta cerrada (razón para no ser incluida en la tabla de convergencia), el panel derecho representa la deriva respecto al invariante. Pese a que ambos diverjan, Euler con paso fijo $h=0.05$ se aleja más.
+
+
+\paragraph{Oscilador Van der Pol.} 
+
+Originalmente formulado por Balthasar van der Pol, el sistema de ecuaciones diferenciales modela las oscilaciones de circuitos con triodos. Desde su primera aparición en 1927, ha resurgido en distintas disciplinas.
+
+\begin{equation}
+    \begin{cases}
+        x'(t)=y\\
+        y'(t)=\mu(1-x^2)y-x\\
+        x(0)=x_0, y(0)=y_0
+    \end{cases}
+\end{equation}
+
+\noindent Se tomarán los parámetros $[t_0,t_f]=[0, 20]$ y $x_0=2$, $y_0=0$, $\mathrm{TolRel}=10^{-3}$ y $\mathrm{TolAbs}=10^{-6}$.
+
+Si se elige $\mu=3$, el sistema se econtrará en régimen de oscilaciones relajadas. Cuando $|x|< 1$, hay resistencia ``negativa'' y se acelera. En cambio, cuando $|x|> 1$, se produce un frenado. 
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figs/fig2_vanderpol.png}
+    \caption{Izquierda: Retrato de fases. Derecha: Paso variable con respecto al tiempo.}
+\end{figure}
+
+\noindent Cabe reseñar la diferencia entre $h_{\max}=0.2555$ y $h_{\min}=0.0056$, de más de un orden de magnitud. También hubo un número elevado de pasos rechazados, debido al cambio entre secciones de aceleración y frenado.
+
+En efecto, para $|x|\approx 2$, los pasos de la sección ``lenta'' (frenado) resultan demasiado pequeños cuando se acumula la aceleración. El paso propuesto verifica $\|\tilde{\varepsilon}_n\|_{\infty} > \mbox{TolRel}\|y_n\|_{\infty} + \mathrm{TolAbs}$, y se rechaza.
+
+\paragraph{Atractor de Lorenz.}
+
+El Atractor de Lorenz, formulado por Edward N. Lorenz vía un modelo tridimensional para la convección térmica, representa uno de los puntos de partida para la teoría del caos en la física. En el contexto topológico, las órbitas están contenidas en un espacio de dimensión Hausdorff $D\approx2.06$.
+
+\begin{equation}
+    \begin{cases}
+    x'(t)=\sigma(y-x)\\
+    y'(t)=x(\rho-z)-y\\
+    z'(t)=xy-\beta z\\
+    x(0)=x_0, y(0)=y_0, z(0)=z_0
+    \end{cases}
+\end{equation}
+
+\noindent En este caso, los parámetros serán los clásicos, $(\sigma,\, \rho,\, \beta)=(10,\,\, 28,\,\, 8/3)$, para recrear el conocido diagrama ``mariposa''. Más allá, $[t_0,t_f]=[0, 25]$, $\mathrm{TolRel}=10^{-3}$, $\mathrm{TolAbs}=10^{-6}$ y $\mathrm{NMax}=50000$. En cuanto a las condiciones iniciales, se proponen dos: (1,\, 1,\, 1), y una segunda, donde la componente $x_0$ está desplazada una diezmilésima. Ambas resultarán en comportamiento caótico.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figs/fig3_lorenz.png}
+    \caption{Izquierda: Retrato de fases para CI $(1,\, 1,\, 1)$. Derecha: Sensibilidad con respecto a las condiciones iniciales.}
+\end{figure}
+
+
+En el primer panel se halla la solución aproximada para el atractor de Lorenz con las condiciones iniciales ligeramente perturbadas mencionadas previamente. En cuanto al segundo panel, la sensibilidad se define mediante la distancia euclídea entre las dos soluciones. El sistema no está bien condicionado, y por ende la estabilidad del método está comprometida. \texttt{ode12} modula el paso entre $0.00236$ y $0.0520$ para tratar la curvatura problemática de los lóbulos, pero no puede resolver la problemática del problema mal condicionado. Para poder graficar la diferencia entre ambos métodos, que tienen una malla subyacente distinta, se propuso una interpolación lineal.
+
+\paragraph{Prothero-Robinson.}
+
+En 1974, A. Prothero y A. Robinson proponen un PVI para analizar el funcionamiento de métodos numéricos ante ecuaciones diferenciales rígidas (problemas \textit{stiff}). La ecuación a resolver tomará
+
+\begin{equation}
+    \begin{cases}
+    y'(t)=\lambda(y(t)-g(t))+g'(t)\\
+    y(0)=g(0)
+    \end{cases}
+\end{equation}
+
+\noindent Se fija $g(t)=\cos(t)$, el intervalo de integración $[0, 5]$ y un parámetro de decaimiento $\lambda=-50$. La solución es $y(t)=\cos t$.
+
+La región de estabilidad para el método de Euler explícito es 
+
+\begin{equation}
+    \{z\in\mathbb{C}: |1+z|\leq 1\}\implies h\leq\tfrac{2}{|\lambda|}.
+\end{equation}
+
+\noindent Luego el paso teórico máximo que asegura convergencia mediante este método es $h=0.040$.
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|c|ccc|ccccc|c|}
+    \hline
+    $\mathbf{TolRel}$ & \textbf{Aceptados} & \textbf{Rechazados} & \textbf{Evaluaciones} & $\mathbf{\mathbb{E}[h]}$ & $\mathbf{h_{\max}}$ & $\mathbf{\max|e_n|}$ & $\mathbf{\max|e_n|/h_{\max}}$ & $\mathbf{p}$\\
+    \hline\hline
+    $1.0000\times 10^{-2}$ & $115$ & $16$ & $132$ & $4.3478\times 10^{-2}$ & $1.1136\times 10^{-1}$ & $4.8088\times 10^{-3}$ & $4.3182\times 10^{-2}$ & -- \\
+    $2.5000\times 10^{-3}$ & $95$ & $31$ & $127$ & $5.2632\times 10^{-2}$ & $1.2133\times 10^{-1}$ & $8.3813\times 10^{-4}$ & $6.9079\times 10^{-3}$ & $-9.144$ \\
+    $6.2500\times 10^{-4}$ & $171$ & $11$ & $183$ & $2.9240\times 10^{-2}$ & $3.8879\times 10^{-2}$ & $3.4605\times 10^{-4}$ & $8.9007\times 10^{-3}$ & $1.505$ \\
+    $1.5625\times 10^{-4}$ & $334$ & $2$ & $337$ & $1.4970\times 10^{-2}$ & $2.2537\times 10^{-2}$ & $1.5031\times 10^{-4}$ & $6.6698\times 10^{-3}$ & $1.246$ \\
+    $3.9063\times 10^{-5}$ & $665$ & $2$ & $668$ & $7.5188\times 10^{-3}$ & $1.1175\times 10^{-2}$ & $7.5157\times 10^{-5}$ & $6.7254\times 10^{-3}$ & $1.007$ \\
+    \hline
+\end{tabular}}
+\caption{Convergencia empírica de \texttt{ode12} para Prothero-Robinson ($t\in[0, 5]$, $\mathrm{TolAbs}=10^{-3}\,\mathrm{TolRel}$,
+$\mathrm{NMax}=50000$).}
+\end{table}
+
+Cabe realizar un comentario sobre el primer valor propuesto para $p$. El valor negativo es un artefacto correspondiente a la tolerancia basta para el problema. Es de mayor interés considerar el límite asintótico.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figs/fig4_prothero_robinson.png}
+    \caption{Izquierda: comparación \texttt{ode12} con Euler explícito con paso constante. Derecha: Elección de pasos de \texttt{ode12}.}
+\end{figure}
+\noindent A la izquierda: La trayectoria de Euler con paso constante ha sido truncada, pues alteraba la escala en los ejes. A la derecha: El método con paso variable propone pasos mayores, puesto que ``sabe'' que se pueden realizar sin una explosión.
+
+
+
+\paragraph{Problema de Kepler.}
+
+Partiendo de las leyes de gravitación de Kepler, que describen el movimiento de un satélite orbitando alrededor de un ente relativamente masivo, se propone el sistema hamiltoniano:
+
+\begin{equation}
+    \begin{cases}
+        x_1'(t)=v_1,\, x_2'(t)=v_2\\
+        v_1'(t)=-\frac{x_1}{(x_1^2+x_2^2)^{3/2}},\hspace{1em} v_2'(t)=-\frac{x_2}{(x_1^2+x_2^2)^{3/2}}
+    \end{cases}
+\end{equation}
+
+\noindent Con $[t_0,t_f]=[0, 2\pi]$, $\mathrm{TolRel}=10^{-3}$, $\mathrm{TolAbs}=10^{-6}$, $\mathrm{NMax}=1000$, $\mathrm{NFrac}=5$. Si se toma la excentricidad de la órbita elíptica $e=0.6$, el perihelio serán las condiciones iniciales
+
+$$x_1(0)=1-e,\quad x_2(0)=0,\quad v_1(0)=0,\quad v_2(0)=\sqrt{\frac{1+e}{1-e}}.$$
+
+\noindent Como curiosidad, existen dos invariantes (integrales primeras), tanto la energía $E=\tfrac{1}{2}(v_1^2+v_2^2)-(x_1^2+x_2^2)^{-1/2}$, como el momento angular $L=x_1v_2-x_2v_1$. Más allá, hay conservación del vector de Laplace-Runge-Lenz\footnote{Incluyo este ejemplo, más que por su utilidad como cantidad conservada, porque incluye tanto a Laplace (conocido en métodos numéricos por su aproximación de la segunda derivada en una EDP), como a Runge (pronunciado con g velar nasal, /\textipa{N}/, conocido por los métodos de Runge-Kutta). }.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Figs/fig5_kepler.png}
+    \caption{Izquierda: órbita elíptica con foco en el Sol. Derecha: evolución del paso $h$ con respecto al tiempo.}
+\end{figure}
+
+\noindent Se destaca la contracción drástica del paso a partir del afelio, que ocurre porque el método pasa a tener menor variación en la derivada. Formalmente, el estimador del error $\tilde{\varepsilon}\propto h^2y''$, luego se produce un cociente $h_{\max}/h_{\min}=13.3$
+
+\vspace{1em}
+\begin{center}    
+\rule{2.5cm}{1pt} $_{\star\star\star}$ \rule{2.5cm}{1pt}
+\end{center}
+\vspace{1em}
+
+\noindent \textbf{Nota:} Tras haber realizado la quinta Práctica de Laboratorio, dos de los ejemplos que ya había propuesto han resultado ser parte del guion. Así, se proponen otros dos ejemplos, que podrían ser sustituidos en lugar de van der Pol y Prothero-Robinson, respectivamente.
+
+\paragraph{Modelo de combustión.}
+
+Basado en la teoría de combustión de D. A. Frank-Kamenetskii y N. N. Semenov en 1938, se propone la ecuación diferencial
+
+\begin{equation}
+    \begin{cases}
+        y'(t)=y^2(1-y)\\
+        y(0)=y_0
+    \end{cases}
+\end{equation}
+
+\noindent En este caso, $[t_0,t_f]=[0, 2000]$ e $y_0=10^{-3}$. $y$ se corresponde con una temperatura adimensional o una densidad efectiva.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figs/fig8_combustion.png}
+    \caption{Izquierda: Evaluación de $y$ mediante \texttt{ode12}. Derecha: Evolución del paso con el tiempo. $\mathrm{TolRel}=10^{-3}$, $\mathrm{TolAbs}=10^{-6}$, $\mathrm{NFrac}=5$, $\mathrm{NMax}=50000$.}
+\end{figure}
+
+
+La ecuación diferencial presenta tres regímenes:
+\begin{enumerate}
+    \item \textbf{Inducción ($t\in[0, 950]$):} Como $y_0=10^{-3}$, $y'\approx10^{-6}$, y el paso variable llega hasta $h_{\max}=36.907$.
+    \item \textbf{Frente térmico ($t\approx 1000$):} Al llegar a $y^*=2/3$, la derivada encuentra un máximo. El criterio EPP rechaza el paso hasta $0.0200$, una razón de $1845.4$ respecto al máximo.
+    \item \textbf{Equilibrio ($t\in[1050, 2000]$):} Cuando ya se ha consumido todo, $y(t)\xrightarrow{t\to\infty}1$, y el paso vuelve a crecer.
+\end{enumerate}
+
+\paragraph{Modelo de Curtiss-Hirschfelder.}
+
+En 1952, C. F. Curtiss y J. O. Hirschfelder proponen el término de problemas \textit{stiff}. Su modelo responde a 
+
+\begin{equation}
+    \begin{cases}
+        y'(t)=\lambda(y(t)-\cos(t))\\
+        y(0)=y_0
+    \end{cases}
+\end{equation}
+
+Se tomarán como parámetros $y_0=2$, $[t_0, t_f]=[0, 4]$, y $\lambda=-50$. La solución analítica:
+
+\begin{equation}
+    y(t)=\tfrac{\lambda^2}{\lambda^2+1}\cos(t)-\tfrac{\lambda}{\lambda^2+1}\sin(t)+\exp(\lambda t)\left(y_0-\tfrac{\lambda^2}{\lambda^2+1}\right)
+\end{equation}
+
+\noindent El comportamiento se divide en dos fases: cuando $t\in[0;0.1]$, el problema es muy rígido, y el estimador se ve obligado a reducir el paso a $h_{\min}=1.0754\times 10^{-3}$. Posteriormente, cuando $t> 0.1$, la función exponencial decae rápidamente, y se entra en una región más estable. En total, se producen $13$ rechazos en $[0, 4]$.
+
+Por un razonamiento análogo al visto en el párrafo de Prothero-Robinson, el algoritmo puede permitirse pasos mayores que los propios del dominio de estabilidad del método de Euler explícito con paso constante.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figs/fig9_curtiss_hirschfelder.png}
+    \caption{Izquierda: Comparación \texttt{ode12} con Euler explícito con paso constante. Derecha: Elección de pasos. $\mathrm{TolRel}=10^{-3}$, $\mathrm{TolAbs}=10^{-6}$, $\mathrm{NFrac}=5$, $\mathrm{NMax}=1000$, $h=0.043$.}
+\end{figure}
+
+\begin{table}[ht]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|ccc|ccccc|c|}
+    \hline
+    $\mathbf{TolRel}$ & \textbf{Aceptados} & \textbf{Rechazados} & \textbf{Evaluaciones} & $\mathbf{\mathbb{E}[h]}$ & $\mathbf{h_{\max}}$ & $\mathbf{\max|e_n|}$ & $\mathbf{\max|e_n/h_{\max}}$ & $\mathbf{p}$\\
+    \hline\hline
+    $1.0000\times 10^{-2}$ & $101$ & $16$ & $118$ & $3.9604\times 10^{-2}$ & $9.9513\times 10^{-2}$ & $3.7179\times 10^{-2}$ & $3.7361\times 10^{-1}$ & -- \\
+    $2.5000\times 10^{-3}$ & $108$ & $26$ & $135$ & $3.7037\times 10^{-2}$ & $6.4631\times 10^{-2}$ & $1.8489\times 10^{-2}$ & $2.8606\times 10^{-1}$ & $10.425$ \\
+    $6.2500\times 10^{-4}$ & $190$ & $8$ & $199$ & $2.1053\times 10^{-2}$ & $3.8602\times 10^{-2}$ & $9.2388\times 10^{-3}$ & $2.3933\times 10^{-1}$ & $1.228$ \\
+    $1.5625\times 10^{-4}$ & $373$ & $3$ & $377$ & $1.0724\times 10^{-2}$ & $2.0258\times 10^{-2}$ & $4.6205\times 10^{-3}$ & $2.2808\times 10^{-1}$ & $1.027$ \\
+    $3.9063\times 10^{-5}$ & $740$ & $4$ & $745$ & $5.4054\times 10^{-3}$ & $1.1532\times 10^{-2}$ & $2.3110\times 10^{-3}$ & $2.0039\times 10^{-1}$ & $1.011$ \\
+    \hline
+    \end{tabular}}
+    \caption{Convergencia empírica de \texttt{ode12} para Curtiss-Hirschfelder ($t\in[0, 4]$, $\mathrm{TolAbs}=10^{-3}\, \mathrm{TolRel}$, $\mathrm{NMax}=50000$).}
+\end{table}
+
+\noindent De nuevo, se recomienda descartar el primer dato para $p$, por un motivo análogo a lo ocurrido con Prothero-Robinson.
+
+\vspace{0em}  
+\begin{center}
+\rule{2.5cm}{1pt} $_{\star\star\star}$ \rule{2.5cm}{1pt}
+\end{center}
+\vspace{1.5em}
+
+\noindent Se propone ahora un estudio del orden de convergencia. En esta sección, se usará la ecuación de prueba
+
+\begin{equation}
+    \label{eq:PruebaConvergencia}
+    \begin{cases}
+        y'(t)=-ty\\
+        y(0)=y_0
+    \end{cases}
+\end{equation}
+
+\noindent Con $y_0=1$ y $[t_0, t_f]=[0, 2]$. Su solución exacta resulta
+
+\begin{equation}
+    y(t)=\exp(-t^2/2).
+\end{equation}
+
+\noindent Existen múltiples métodos para calcular el orden de convergencia, incluyendo (no exhaustivamente) los siguientes:
+
+\begin{itemize}
+    \item $\max|e_n|/h^p$: Se calcula el error global. Después, se divide entre potencias sucesivas de $h$, hasta encontrar alguna tal que el resultado para distintos números de pasos sea aproximadamente constante. Este método tiene la ventaja de ser fácil de implementar, pero la desventaja de no proporcionar un orden de convergencia exacto, y la posibilidad de que ningún $p$ natural sea suficientemente estable para que el algoritmo lo detecte.
+    \item Estimación lineal: dada la ecuación de prueba, se toma una transformación (en este caso un logaritmo), y se realiza una regresión lineal. La pendiente será el orden de convergencia.
+\end{itemize}
+
+\noindent Se decantará por una evolución del segundo. Tras cierta aritmética, se deduce que
+
+\begin{equation}p=\frac{\log(\max |e_{n,1}|)-\log(\max |e_{n,2}|)}{\log(\mathbb{E}[h_1])-\log(\mathbb{E}[h_2])},\end{equation}
+
+\noindent donde $\mathbb{E}[h]=(t_f-t_0)/N_{\mathrm{aceptados}}$ denota el paso medio y $1, 2$ corresponden a tolerancias sucesivas. Se elige $\mathrm{TolRel}_k=10^{-2}\cdot 4^{-k}$, con $k$ entre $0$ y $4$, ambos inclusive. Además, $\mathrm{TolAbs}=10^{-3}$, $\mathrm{NMax}=50000$. 
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|c|ccc|ccccc|c|}
+    \hline
+    $\mathbf{TolRel}$ & \textbf{Aceptados} & \textbf{Rechazados} & \textbf{Evaluaciones} & $\mathbf{\mathbb{E}[h]}$ & $\mathbf{h_{\max}}$ & $\mathbf{\max|e_n|}$ & $\mathbf{\max|e_n|/h _{\max}}$ & $\mathbf{p}$\\
+    \hline\hline
+    $1.0000\times 10^{-2}$ & $17$ & $3$ & $21$ & $1.1765\times 10^{-1}$ & $2.2433\times 10^{-1}$ & $3.1180\times 10^{-2}$ & $1.3899\times 10^{-1}$ & -- \\
+    $2.5000\times 10^{-3}$ & $32$ & $2$ & $35$ & $6.2500\times 10^{-2}$ & $1.6643\times 10^{-1}$ & $1.5445\times 10^{-2}$ & $9.2801\times 10^{-2}$ & $1.111$ \\
+    $6.2500\times 10^{-4}$ & $63$ & $3$ & $67$ & $3.1746\times 10^{-2}$ & $8.8071\times 10^{-2}$ & $7.6958\times 10^{-3}$ & $8.7383\times 10^{-2}$ & $1.028$ \\
+    $1.5625\times 10^{-4}$ & $125$ & $3$ & $129$ & $1.6000\times 10^{-2}$ & $4.7817\times 10^{-2}$ & $3.8432\times 10^{-3}$ & $8.0373\times 10^{-2}$ & $1.013$ \\
+    $3.9063\times 10^{-5}$ & $248$ & $2$ & $251$ & $8.0645\times 10^{-3}$ & $3.9352\times 10^{-2}$ & $1.9212\times 10^{-3}$ & $4.8821\times 10^{-2}$ & $1.012$ \\
+    \hline
+\end{tabular}}
+\caption{Convergencia empírica de \texttt{ode12} en \eqref{eq:PruebaConvergencia} con $\mathrm{TolAbs}=10^{-3}\,\mathrm{TolRel}$, $\mathrm{NMax}=50000$ y $\mathbb{E}[h]=(t_f-t_0)/N_{\mathrm{aceptados}}$.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figs/fig6_convergencia_orden.png}
+    \caption{Izquierda: Paso promedio vs $\max|e_n|$. Derecha: $\mbox{TolRel}$ vs $\max|e_n|$.}
+\end{figure}
+
+\noindent Según decrece $\mathrm{TolRel}$ en \ref{eq:PruebaConvergencia}, el orden de convergencia empírico parece converger monótonamente a $1$, el valor esperado teóricamente. Además, en comportamiento asintótico, dividir $\mathrm{TolRel}$ entre 4 resulta en la reducción a la mitad de $\max|e_n|$, verificando $\max|e_n|\propto\sqrt{\mathrm{TolRel}}$.
+
+\vspace{1em}  
+\begin{center}
+\rule{2.5cm}{1pt} $_{\star\star\star}$ \rule{2.5cm}{1pt}
+\end{center}
+\vspace{1em}
+
+\noindent Finalmente, se realizará una breve comparación entre el método de Euler explícito con paso constante, y variable mediante EPP. Se propone el siguiente gráfico, derivado del problema de Kepler visto anteriormente.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figs/fig7_comparativa_eficiencia.png}
+    \caption{Número de evaluaciones vs máxima diferencia de energía. }
+\end{figure}
+
+\noindent Existen ciertas ventajas en estabilidad adaptiva y coste computacional. Como se comprobó en Prothero-Robinson y Curtiss-Hirschfelder, el método de Euler explícito con paso constante está limitado globalmente mediante $h\leq2/|\lambda|$. Sin embargo, con paso variable, el algoritmo puede detectar cuándo se puede efectuar un paso mayor, y cuando no. También se realiza una mejor elección de paso y un menor coste computacional. En ejemplos como el modelo de combustión, se pueden ahorrar muchas evaluaciones de la función mediante un crecimiento drástico de paso. Esto supone una eficiencia computacional probablemente mayor que el número añadido de evaluaciones debido a rechazos.
+
+\begin{thebibliography}{6}
+    \bibitem{ODEs} 
+    % Recuperado via https://link.springer.com/book/10.1007/978-3-540-78862-1
+    E. Hairer, S. P. Norsett, G. Wanner, \textit{Solving Ordinary Differential Equations I: Nonstiff Problems}, 2nd ed., Springer-Verlag, Berlin, 1993.
+    
+    \bibitem{Prothero-Robinson}
+    % Recuperado via https://www.jstor.org/stable/2005822
+    A. Prothero, A. Robinson, \textit{On the Stability and Accuracy of One-Step Methods for Solving Stiff Systems of Ordinary Differential Equations}, Mathematics of Computation, vol. 28, no. 125, 1974.
+
+    \bibitem{Curtiss-Hirschfelder}
+    % Recuperado via https://www.pnas.org/doi/10.1073/pnas.38.3.235
+    C. F. Curtiss, J. O. Hirschfelder, \textit{Integration of Stiff Equations}, Proceedings of the National Academy of Sciences, vol. 38, no. 3, 1952.
+
+    \bibitem{Thermal}
+    % No encuentro la referencia directa, sólo indirecta. Recuperado via https://oa.upm.es/50883/1/INVE_MEM_2017_277549.pdf
+    D. Frank-Kamenetskii, \textit{The temperature distribution in a reaction vessel and the time-independent theory of thermal explosions}, Zh. Fiz. Khim. 13, URSS, 1939.
+
+    \bibitem{Lorenz}
+    % Recuperado via https://wind.mit.edu/~emanuel/Lorenz/EdLorenz/Deterministic_63.pdf
+    E. N. Lorenz, \textit{Deterministic nonperiodic flow}, Journal of the Atmospheric Sciences, vol. 20, no. 2, 1963.
+
+    \bibitem{Pol}
+    % Recuperado via https://ia600602.us.archive.org/9/items/forced-oscillations-in-a-circuit-with-non-linear-resistance/Forced%20oscillations%20in%20a%20circuit%20with%20non-linear%20resistance_text.pdf
+    B. van der Pol, \textit{Forced Oscillations in a Circuit with non-linear Resistance. (Reception with reactive Triode.)}, The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science, vol. 3, no. 13, 1927.
+
+    \bibitem{Otros}
+    % Recuperado via https://epubs.siam.org/doi/10.1137/S1064827594276424
+    L. F. Shampine, M. W. Reichelt, \textit{The MATLAB ODE Suite}, SIAM journal on Scientific Computing, vol. 18, no. 1, 1997.
+\end{thebibliography}
+
+
+\end{document}
